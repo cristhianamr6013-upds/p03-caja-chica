@@ -11,3 +11,4 @@ Route::get('/', function () {
 Route::get('/cajas', [CajaController::class, 'index'])->name('cajas.index');
 Route::post('/cajas', [CajaController::class, 'store'])->name('cajas.store');
 Route::post('/movimientos/asignacion', [MovimientoController::class, 'storeAsignacion'])->name('movimientos.asignacion');
+Route::post('/movimientos/gasto', [MovimientoController::class, 'storeGasto'])->name('movimientos.gasto');

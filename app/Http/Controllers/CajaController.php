@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Categoria;
 use App\Models\Caja;
 use App\Services\CajaService;
 use Illuminate\Http\Request;
@@ -17,13 +18,13 @@ class CajaController extends Controller
         $this->cajaService = $cajaService;
     }
 
-    public function index()
-    {
-        $cajas = Caja::orderBy('id', 'desc')->get();
-        $movimientos = Movimiento::with('caja')->orderBy('id', 'desc')->take(10)->get();
-        return view('cajas.index', compact('cajas', 'movimientos'));
-    }
-
+   public function index()
+{
+    $cajas = Caja::orderBy('id', 'desc')->get();
+    $categorias = Categoria::orderBy('nombre')->get();
+    $movimientos = Movimiento::with(['caja', 'categoria'])->orderBy('id', 'desc')->take(10)->get();
+    return view('cajas.index', compact('cajas', 'categorias', 'movimientos'));
+}
     public function store(Request $request)
     {
         $validated = $request->validate([

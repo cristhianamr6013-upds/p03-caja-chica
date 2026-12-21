@@ -79,6 +79,57 @@
         </div>
     </div>
 
+    <!-- Formulario H3: Registrar gasto con regla de rechazo -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-danger text-white fw-bold">
+                Registrar Gasto / Egreso (H3)
+            </div>
+            <div class="card-body">
+                <form action="{{ route('movimientos.gasto') }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                        <label for="gasto_caja_id" class="form-label">Fondo *</label>
+                        <select name="caja_id" id="gasto_caja_id" class="form-select" required>
+                            <option value="">-- Seleccione un fondo --</option>
+                            @foreach($cajas as $caja)
+                                <option value="{{ $caja->id }}">{{ $caja->nombre }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="categoria_id" class="form-label">Categoría *</label>
+                        <select name="categoria_id" id="categoria_id" class="form-select" required>
+                            <option value="">-- Seleccione categoría --</option>
+                            @foreach($categorias as $cat)
+                                <option value="{{ $cat->id }}">{{ $cat->nombre }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="gasto_monto" class="form-label">Monto del Gasto (Bs.) *</label>
+                        <input type="number" step="0.01" min="0.01" name="monto" id="gasto_monto"
+                               class="form-control" placeholder="Ej. 50.00" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="gasto_concepto" class="form-label">Concepto *</label>
+                        <input type="text" name="concepto" id="gasto_concepto"
+                               class="form-control" placeholder="Ej. Compra de hojas bond" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="gasto_comprobante" class="form-label">N° Factura / Recibo (Opcional)</label>
+                        <input type="text" name="comprobante" id="gasto_comprobante"
+                               class="form-control" placeholder="Ej. FAC-123">
+                    </div>
+
+                    <button type="submit" class="btn btn-danger w-100">Registrar Gasto</button>
+                </form>
+            </div>
+        </div>
+        
     <!-- Columna derecha: Tablas -->
     <div class="col-md-8">
         <!-- Listado de fondos -->
