@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Caja;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 use Exception;
 
 class CajaService
@@ -14,7 +15,6 @@ class CajaService
     public function registrarFondo(array $data): Caja
     {
         return DB::transaction(function () use ($data) {
-            // Regla de negocio: verificar que el nombre no esté repetido
             $existe = Caja::whereRaw('LOWER(nombre) = ?', [strtolower(trim($data['nombre']))])->exists();
 
             if ($existe) {
@@ -25,8 +25,18 @@ class CajaService
                 'nombre'        => trim($data['nombre']),
                 'monto_inicial' => $data['monto_inicial'] ?? 0,
                 'estado'        => 'abierta',
-                'user_id'       => $data['user_id'] ?? 1, // Usuario administrador del seeder
+                'user_id'       => $data['user_id'] ?? 1,
             ]);
         });
+    }
+
+    /**
+     * H4: Consultar saldo derivado de todos los fondos desde la vista SQL v_saldo_caja.
+     */
+    public function obtenerSaldosDerivados(): Collection
+    {
+        return DB::table('v_saldo_caja')
+            ->orderBy('caja_id', 'desc')
+            ->get();
     }
 }

@@ -129,39 +129,52 @@
                 </form>
             </div>
         </div>
-        
+
     <!-- Columna derecha: Tablas -->
     <div class="col-md-8">
-        <!-- Listado de fondos -->
+        
+        <!-- H4: Consulta de Saldo Derivado (Vista SQL v_saldo_caja) -->
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-dark text-white fw-bold">
-                Fondos de Caja Chica Registrados
+                Saldo Derivado por Fondo — Vista SQL (H4)
             </div>
             <div class="card-body p-0">
-                <table class="table table-striped mb-0">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Nombre</th>
-                            <th>Monto Inicial</th>
-                            <th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($cajas as $caja)
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead>
                             <tr>
-                                <td>{{ $caja->id }}</td>
-                                <td>{{ $caja->nombre }}</td>
-                                <td>Bs. {{ number_format($caja->monto_inicial, 2) }}</td>
-                                <td><span class="badge bg-success">{{ ucfirst($caja->estado) }}</span></td>
+                                <th>Fondo</th>
+                                <th class="text-end">Inicial</th>
+                                <th class="text-end text-success">+ Asignaciones</th>
+                                <th class="text-end text-danger">- Gastos</th>
+                                <th class="text-end">Saldo Actual</th>
+                                <th class="text-center">Estado</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="text-center py-3 text-muted">No hay fondos registrados todavía.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @forelse($saldos as $item)
+                                <tr>
+                                    <td class="fw-bold">{{ $item->nombre }}</td>
+                                    <td class="text-end">Bs. {{ number_format($item->monto_inicial, 2) }}</td>
+                                    <td class="text-end text-success">+ Bs. {{ number_format($item->total_reposiciones, 2) }}</td>
+                                    <td class="text-end text-danger">- Bs. {{ number_format($item->total_egresos, 2) }}</td>
+                                    <td class="text-end fw-bold fs-6 text-primary">
+                                        Bs. {{ number_format($item->saldo_actual, 2) }}
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-success">{{ ucfirst($item->estado) }}</span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="text-center py-3 text-muted">
+                                        No hay fondos registrados todavía.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
