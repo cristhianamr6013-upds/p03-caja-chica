@@ -2,9 +2,10 @@
 
 @section('content')
 <div class="row">
-    <!-- Formulario H1: Registrar fondo -->
+    <!-- Columna izquierda: Formularios H1 y H2 -->
     <div class="col-md-4 mb-4">
-        <div class="card shadow-sm">
+        <!-- Formulario H1: Registrar fondo -->
+        <div class="card shadow-sm mb-4">
             <div class="card-header bg-primary text-white fw-bold">
                 Registrar Nuevo Fondo (H1)
             </div>
@@ -35,11 +36,53 @@
                 </form>
             </div>
         </div>
+
+        <!-- Formulario H2: Registrar asignación de dinero -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white fw-bold">
+                Asignar Dinero / Reposición (H2)
+            </div>
+            <div class="card-body">
+                <form action="{{ route('movimientos.asignacion') }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                        <label for="caja_id" class="form-label">Fondo *</label>
+                        <select name="caja_id" id="caja_id" class="form-select" required>
+                            <option value="">-- Seleccione un fondo --</option>
+                            @foreach($cajas as $caja)
+                                <option value="{{ $caja->id }}">{{ $caja->nombre }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="monto" class="form-label">Monto a Asignar (Bs.) *</label>
+                        <input type="number" step="0.01" min="0.01" name="monto" id="monto"
+                               class="form-control" placeholder="Ej. 200.00" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="concepto" class="form-label">Concepto *</label>
+                        <input type="text" name="concepto" id="concepto"
+                               class="form-control" placeholder="Ej. Reposición semanal" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="comprobante" class="form-label">N° Comprobante (Opcional)</label>
+                        <input type="text" name="comprobante" id="comprobante"
+                               class="form-control" placeholder="Ej. COMP-001">
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Registrar Asignación</button>
+                </form>
+            </div>
+        </div>
     </div>
 
-    <!-- Listado de fondos -->
+    <!-- Columna derecha: Tablas -->
     <div class="col-md-8">
-        <div class="card shadow-sm">
+        <!-- Listado de fondos -->
+        <div class="card shadow-sm mb-4">
             <div class="card-header bg-dark text-white fw-bold">
                 Fondos de Caja Chica Registrados
             </div>
@@ -59,15 +102,50 @@
                                 <td>{{ $caja->id }}</td>
                                 <td>{{ $caja->nombre }}</td>
                                 <td>Bs. {{ number_format($caja->monto_inicial, 2) }}</td>
-                                <td>
-                                    <span class="badge bg-success">{{ ucfirst($caja->estado) }}</span>
-                                </td>
+                                <td><span class="badge bg-success">{{ ucfirst($caja->estado) }}</span></td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="text-center py-3 text-muted">
-                                    No hay fondos registrados todavía.
+                                <td colspan="4" class="text-center py-3 text-muted">No hay fondos registrados todavía.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Últimos movimientos -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white fw-bold">
+                Últimos Movimientos Registrados
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Fondo</th>
+                            <th>Tipo</th>
+                            <th>Concepto</th>
+                            <th>Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($movimientos as $mov)
+                            <tr>
+                                <td>{{ $mov->caja->nombre }}</td>
+                                <td>
+                                    @if($mov->tipo === 'reposicion')
+                                        <span class="badge bg-success">Asignación</span>
+                                    @else
+                                        <span class="badge bg-danger">Gasto</span>
+                                    @endif
                                 </td>
+                                <td>{{ $mov->concepto }}</td>
+                                <td class="fw-bold">Bs. {{ number_format($mov->monto, 2) }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center py-3 text-muted">Sin movimientos registrados.</td>
                             </tr>
                         @endforelse
                     </tbody>

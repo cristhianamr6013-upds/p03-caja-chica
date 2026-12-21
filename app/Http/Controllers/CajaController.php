@@ -6,6 +6,7 @@ use App\Models\Caja;
 use App\Services\CajaService;
 use Illuminate\Http\Request;
 use Exception;
+use App\Models\Movimiento;
 
 class CajaController extends Controller
 {
@@ -19,7 +20,8 @@ class CajaController extends Controller
     public function index()
     {
         $cajas = Caja::orderBy('id', 'desc')->get();
-        return view('cajas.index', compact('cajas'));
+        $movimientos = Movimiento::with('caja')->orderBy('id', 'desc')->take(10)->get();
+        return view('cajas.index', compact('cajas', 'movimientos'));
     }
 
     public function store(Request $request)
