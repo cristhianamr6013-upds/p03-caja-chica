@@ -3,23 +3,32 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Categoria;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::firstOrCreate(
+            ['email' => 'admin@cajachica.com'],
+            [
+                'name' => 'Administrador',
+                'password' => Hash::make('12345678'),
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $categorias = [
+            ['nombre' => 'Transporte', 'descripcion' => 'Pasajes y taxis'],
+            ['nombre' => 'Material de Oficina', 'descripcion' => 'Hojas, bolígrafos, tinta'],
+            ['nombre' => 'Refrigerios', 'descripcion' => 'Agua, café, insumos'],
+            ['nombre' => 'Limpieza', 'descripcion' => 'Artículos de aseo'],
+            ['nombre' => 'Varios', 'descripcion' => 'Otros gastos menores'],
+        ];
+
+        foreach ($categorias as $cat) {
+            Categoria::firstOrCreate(['nombre' => $cat['nombre']], $cat);
+        }
     }
 }
