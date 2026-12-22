@@ -154,6 +154,16 @@
                         <tbody>
                             @forelse($saldos as $item)
                                 <tr>
+                                    <td>
+                                        <form action="{{ route('cajas.monto_minimo', $item->caja_id) }}" method="POST" class="d-flex gap-1">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="number" step="0.01" min="0" name="monto_minimo"
+                                                   value="{{ $item->monto_minimo }}"
+                                                   class="form-control form-control-sm" style="width: 95px;" required>
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Guardar</button>
+                                        </form>
+                                    </td>
                                     <td class="fw-bold">{{ $item->nombre }}</td>
                                     <td class="text-end">Bs. {{ number_format($item->monto_inicial, 2) }}</td>
                                     <td class="text-end text-success">+ Bs. {{ number_format($item->total_reposiciones, 2) }}</td>
@@ -167,7 +177,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center py-3 text-muted">
+                                    <td colspan="7" class="text-center py-3 text-muted">
                                         No hay fondos registrados todavía.
                                     </td>
                                 </tr>

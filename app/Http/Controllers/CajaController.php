@@ -27,7 +27,7 @@ class CajaController extends Controller
 
         return view('cajas.index', compact('cajas', 'saldos', 'categorias', 'movimientos'));
     }
-    
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -47,6 +47,23 @@ class CajaController extends Controller
             return redirect()->back()
                 ->withInput()
                 ->with('error', $e->getMessage());
+        }
+    }
+    public function updateMontoMinimo(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'monto_minimo' => 'required|numeric|min:0',
+        ], [
+            'monto_minimo.required' => 'Debe ingresar un monto mínimo.',
+            'monto_minimo.min'      => 'El monto mínimo no puede ser negativo.',
+        ]);
+
+        try {
+            $this->cajaService->configurarMontoMinimo($id, (float) $validated['monto_minimo']);
+            return redirect()->route('cajas.index')
+                ->with('success', 'Monto mínimo configurado correctamente.');
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', $e->getMessage());
         }
     }
 }

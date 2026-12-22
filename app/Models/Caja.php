@@ -9,6 +9,7 @@ class Caja extends Model
     protected $fillable = [
         'nombre',
         'monto_inicial',
+        'monto_minimo',
         'estado',
         'fecha_apertura',
         'fecha_cierre',

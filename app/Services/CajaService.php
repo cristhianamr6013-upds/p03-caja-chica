@@ -39,4 +39,21 @@ class CajaService
             ->orderBy('caja_id', 'desc')
             ->get();
     }
+    /**
+     * H5: Configurar el monto mínimo permitido para un fondo.
+     */
+    public function configurarMontoMinimo(int $cajaId, float $montoMinimo): Caja
+    {
+        return DB::transaction(function () use ($cajaId, $montoMinimo) {
+            if ($montoMinimo < 0) {
+                throw new Exception('El monto mínimo no puede ser negativo.');
+            }
+
+            $caja = Caja::where('id', $cajaId)->lockForUpdate()->firstOrFail();
+            $caja->monto_minimo = $montoMinimo;
+            $caja->save();
+
+            return $caja;
+        });
+    }
 }
