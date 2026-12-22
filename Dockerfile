@@ -20,16 +20,21 @@ RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf
 
 # Instalar Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+ENV COMPOSER_ALLOW_SUPERUSER=1
 
 # Directorio de trabajo
 WORKDIR /var/www/html
 
-# Copiar el código del proyecto
+# 1. Instalar dependencias primero (sin paquetes dev) para aprovechar la caché de Docker
+COPY composer.json composer.lock* ./
+RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist
+
+# 2. Copiar el resto del código del proyecto
 COPY . .
 
-# Instalar dependencias de Laravel y generar .env / APP_KEY para el contenedor
-RUN composer install --no-interaction --optimize-autoloader \
-    && cp .env.example .env \
+# 3. Configurar entorno, autoload optimizado y llave de aplicación
+RUN cp .env.example .env \
+    && composer dump-autoload --optimize --no-dev \
     && php artisan key:generate
 
 # Dar permisos a storage y cache
