@@ -56,4 +56,11 @@ class CajaService
             return $caja;
         });
     }
+    /**
+     * H6: Consultar fondos en alerta estricta (saldo_actual < monto_minimo) con su brecha.
+     */
+    public function obtenerAlertasConBrecha(): Collection
+    {
+        return DB::table('v_alertas_caja')->get();
+    }
 }

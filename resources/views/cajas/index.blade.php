@@ -188,6 +188,45 @@
             </div>
         </div>
 
+        <!-- H6: Alertas con brecha (alerta estricta: saldo_actual < monto_minimo) -->
+        <div class="card shadow-sm mb-4 border-warning">
+            <div class="card-header bg-warning text-dark fw-bold">
+                Alertas de Saldo Bajo — Alerta Estricta (H6)
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Fondo</th>
+                                <th class="text-end">Saldo Actual</th>
+                                <th class="text-end">Monto Mínimo</th>
+                                <th class="text-end text-danger">Brecha (Faltante)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($alertas as $alerta)
+                                <tr class="table-warning">
+                                    <td class="fw-bold">{{ $alerta->nombre }}</td>
+                                    <td class="text-end">Bs. {{ number_format($alerta->saldo_actual, 2) }}</td>
+                                    <td class="text-end">Bs. {{ number_format($alerta->monto_minimo, 2) }}</td>
+                                    <td class="text-end fw-bold text-danger">
+                                        Bs. {{ number_format($alerta->brecha, 2) }}
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center py-3 text-success fw-bold">
+                                        Todos los fondos están por encima o igual a su monto mínimo.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
         <!-- Últimos movimientos -->
         <div class="card shadow-sm">
             <div class="card-header bg-secondary text-white fw-bold">

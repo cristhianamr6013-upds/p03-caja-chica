@@ -22,10 +22,11 @@ class CajaController extends Controller
     {
         $cajas = Caja::orderBy('id', 'desc')->get();
         $saldos = $this->cajaService->obtenerSaldosDerivados();
+        $alertas = $this->cajaService->obtenerAlertasConBrecha();
         $categorias = Categoria::orderBy('nombre')->get();
         $movimientos = Movimiento::with(['caja', 'categoria'])->orderBy('id', 'desc')->take(10)->get();
 
-        return view('cajas.index', compact('cajas', 'saldos', 'categorias', 'movimientos'));
+        return view('cajas.index', compact('cajas', 'saldos', 'alertas', 'categorias', 'movimientos'));
     }
 
     public function store(Request $request)
