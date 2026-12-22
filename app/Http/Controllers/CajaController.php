@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Categoria;
 use App\Models\Caja;
+use App\Models\Categoria;
+use App\Models\Movimiento;
 use App\Services\CajaService;
 use Illuminate\Http\Request;
 use Exception;
-use App\Models\Movimiento;
 
 class CajaController extends Controller
 {
@@ -20,14 +20,42 @@ class CajaController extends Controller
 
     public function index()
     {
-        $cajas = Caja::orderBy('id', 'desc')->get();
-        $saldos = $this->cajaService->obtenerSaldosDerivados();
+        $cajas = Caja::orderBy('nombre', 'asc')->get();
+        $saldos = $this->cajaService->obtenerSaldosDerivados()->sortBy('nombre')->values();
         $alertas = $this->cajaService->obtenerAlertasConBrecha();
         $resumen = $this->cajaService->obtenerResumenReposicion();
         $categorias = Categoria::orderBy('nombre')->get();
-        $movimientos = Movimiento::with(['caja', 'categoria'])->orderBy('id', 'desc')->take(10)->get();
 
-        return view('cajas.index', compact('cajas', 'saldos', 'alertas', 'resumen', 'categorias', 'movimientos'));
+        $movimientos = Movimiento::with(['caja', 'categoria'])
+            ->orderBy('id', 'desc')
+            ->take(30)
+            ->get();
+
+        $totalAsignaciones = (float) $saldos->sum(fn ($s) => (float) $s->total_reposiciones);
+        $totalGastos = (float) $saldos->sum(fn ($s) => (float) $s->total_egresos);
+        $totalInicial = (float) $saldos->sum(fn ($s) => (float) $s->monto_inicial);
+        $saldoConsolidado = (float) $saldos->sum(fn ($s) => (float) $s->saldo_actual);
+
+        $gastosPorCategoria = Movimiento::with('categoria')
+            ->where('tipo', 'egreso')
+            ->get()
+            ->groupBy(fn ($mov) => $mov->categoria?->nombre ?? 'Sin categoría')
+            ->map(fn ($items) => round($items->sum(fn ($m) => (float) $m->monto), 2))
+            ->sortDesc();
+
+        return view('cajas.index', compact(
+            'cajas',
+            'saldos',
+            'alertas',
+            'resumen',
+            'categorias',
+            'movimientos',
+            'totalAsignaciones',
+            'totalGastos',
+            'totalInicial',
+            'saldoConsolidado',
+            'gastosPorCategoria'
+        ));
     }
 
     public function store(Request $request)
@@ -36,8 +64,8 @@ class CajaController extends Controller
             'nombre'        => 'required|string|max:100|unique:cajas,nombre',
             'monto_inicial' => 'nullable|numeric|min:0',
         ], [
-            'nombre.required' => 'El nombre del fondo es obligatorio.',
-            'nombre.unique'   => 'Ya existe un fondo con ese nombre. Debe ser único.',
+            'nombre.required'   => 'El nombre del fondo es obligatorio.',
+            'nombre.unique'     => 'Ya existe un fondo con ese nombre. Debe ser único.',
             'monto_inicial.min' => 'El monto inicial no puede ser negativo.',
         ]);
 
@@ -51,6 +79,7 @@ class CajaController extends Controller
                 ->with('error', $e->getMessage());
         }
     }
+
     public function updateMontoMinimo(Request $request, int $id)
     {
         $validated = $request->validate([
@@ -60,7 +89,7 @@ class CajaController extends Controller
         ]);
 
         try {
-            $monto = array_key_exists('monto_minimo', $validated) && $validated['monto_minimo'] !== null
+            $monto = ($validated['monto_minimo'] ?? null) !== null
                 ? (float) $validated['monto_minimo']
                 : null;
 
