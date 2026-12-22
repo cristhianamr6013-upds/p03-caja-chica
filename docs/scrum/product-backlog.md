@@ -26,10 +26,10 @@
 
 #### H3 · Criterio 2 — Rechazo por saldo insuficiente
 * **Dado** `Fondo A` con saldo `120.00 Bs`, **cuando** registro un gasto de `121.00 Bs`, **entonces** se rechaza sin insertar en `movimientos` y el saldo permanece en `120.00 Bs`.
-* **Fecha de prueba:** 22/12/2026 · **Resultado:** confirmar tras reinicio al Dataset Dorado
+* **Ejecutado:** 22/12/2026 · **Resultado:** confirmar tras prueba en `http://localhost:8000`
 * **Commit:** `bc96e91`
 
 #### H6 · Criterio 2 — Alerta estricta y exclusión de `NULL`
 * **Dado** el Dataset Dorado oficial (`Fondo A`: 120 / mín. 200, `Fondo B`: 200 / mín. 200, `Fondo C`: 500 / mín. `NULL`), **cuando** consulto `v_alertas_caja`, **entonces** solo aparece `Fondo A` con brecha `80.00 Bs`.
-* **Fecha de prueba:** 22/12/2026 · **Resultado:** confirmar tras reinicio al Dataset Dorado
+* **Ejecutado:** 22/12/2026 · **Resultado:** confirmar con consulta SQL / interfaz
 * **Commits:** `53baf62`, `20102c0`
