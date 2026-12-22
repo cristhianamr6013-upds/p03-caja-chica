@@ -68,4 +68,17 @@ class CajaService
             ->orderBy('nombre', 'asc')
             ->get();
     }
+    /**
+     * H8: Resumen ejecutivo de fondos a reponer hoy.
+     */
+    public function obtenerResumenReposicion(): array
+    {
+        $alertas = $this->obtenerAlertasConBrecha();
+
+        return [
+            'cantidad_fondos' => $alertas->count(),
+            'total_reponer'   => (float) $alertas->sum('brecha'),
+            'mayor_brecha'    => $alertas->first(),
+        ];
+    }
 }

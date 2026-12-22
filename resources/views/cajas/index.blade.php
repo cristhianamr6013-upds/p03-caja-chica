@@ -1,6 +1,43 @@
 @extends('layouts.app')
 
 @section('content')
+<!-- H8: Resumen de fondos a reponer hoy -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-2">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1">Fondos a Reponer Hoy (H8)</h6>
+                <h3 class="fw-bold text-danger mb-0">{{ $resumen['cantidad_fondos'] }}</h3>
+                <small class="text-muted">Fondos con saldo menor al mínimo</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-2">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1">Total a Reponer Hoy</h6>
+                <h3 class="fw-bold text-primary mb-0">Bs. {{ number_format($resumen['total_reponer'], 2) }}</h3>
+                <small class="text-muted">Suma de brechas activas</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-2">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase mb-1">Fondo Más Urgente</h6>
+                @if($resumen['mayor_brecha'])
+                    <h5 class="fw-bold text-dark mb-0">{{ $resumen['mayor_brecha']->nombre }}</h5>
+                    <small class="text-danger fw-bold">
+                        Brecha: Bs. {{ number_format($resumen['mayor_brecha']->brecha, 2) }}
+                    </small>
+                @else
+                    <h5 class="fw-bold text-success mb-0">Sin urgencias</h5>
+                    <small class="text-muted">Todos los fondos cubiertos</small>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
 <div class="row">
     <!-- Columna izquierda: Formularios H1, H2 y H3 -->
     <div class="col-md-4 mb-4">
