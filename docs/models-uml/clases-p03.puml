@@ -1,0 +1,45 @@
+@startuml
+title P-03 Caja Chica — Modelo de Dominio y Capas
+
+class Caja {
+  +id: bigint
+  +nombre: string
+  +monto_inicial: decimal
+  +monto_minimo: decimal?
+  +estado: enum(abierta, cerrada)
+}
+
+class Categoria {
+  +id: bigint
+  +nombre: string
+  +descripcion: string?
+}
+
+class Movimiento {
+  +id: bigint
+  +tipo: enum(reposicion, egreso)
+  +monto: decimal
+  +concepto: string
+  +comprobante: string?
+  +fecha: timestamp
+}
+
+class CajaService {
+  +registrarFondo(data): Caja
+  +obtenerSaldosDerivados(): Collection
+  +configurarMontoMinimo(id, monto?): Caja
+  +obtenerAlertasConBrecha(): Collection
+  +obtenerResumenReposicion(): array
+}
+
+class MovimientoService {
+  +registrarAsignacion(data): Movimiento
+  +registrarGasto(data): Movimiento
+}
+
+Caja "1" -- "0..*" Movimiento
+Categoria "0..1" -- "0..*" Movimiento
+CajaService ..> Caja
+MovimientoService ..> Caja
+MovimientoService ..> Movimiento
+@enduml

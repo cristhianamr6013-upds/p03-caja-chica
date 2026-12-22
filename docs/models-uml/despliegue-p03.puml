@@ -1,0 +1,18 @@
+@startuml
+title P-03 Caja Chica — Despliegue Docker
+
+node "Host Windows / Docker Desktop" {
+  component "Navegador\nlocalhost:8000" as Browser
+
+  node "Red caja_net" {
+    component "p03_caja_chica_app\nPHP 8.3 + Apache + Laravel 12\n(:8000 -> :80)" as App
+    database "p03_caja_chica_db\nMySQL 8.0 (caja_chica)\n(:3307 -> :3306)\nVistas: v_saldo_caja, v_alertas_caja" as DB
+    component "p03_caja_chica_pma\nphpMyAdmin\n(:8080 -> :80)" as PMA
+  }
+}
+
+Browser --> App : HTTP
+Browser --> PMA : HTTP (:8080)
+App --> DB : PDO / FOR UPDATE
+PMA --> DB : Admin SQL
+@enduml
