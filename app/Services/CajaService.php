@@ -40,12 +40,12 @@ class CajaService
             ->get();
     }
     /**
-     * H5: Configurar el monto mínimo permitido para un fondo.
+     * H5: Configurar el monto mínimo permitido para un fondo (permite NULL = sin umbral).
      */
-    public function configurarMontoMinimo(int $cajaId, float $montoMinimo): Caja
+    public function configurarMontoMinimo(int $cajaId, ?float $montoMinimo): Caja
     {
         return DB::transaction(function () use ($cajaId, $montoMinimo) {
-            if ($montoMinimo < 0) {
+            if (!is_null($montoMinimo) && $montoMinimo < 0) {
                 throw new Exception('El monto mínimo no puede ser negativo.');
             }
 
@@ -56,11 +56,16 @@ class CajaService
             return $caja;
         });
     }
+
     /**
-     * H6: Consultar fondos en alerta estricta (saldo_actual < monto_minimo) con su brecha.
+     * H6 y H7: Consultar fondos en alerta estricta (saldo_actual < monto_minimo)
+     * ordenados por brecha descendente (mayor urgencia primero).
      */
     public function obtenerAlertasConBrecha(): Collection
     {
-        return DB::table('v_alertas_caja')->get();
+        return DB::table('v_alertas_caja')
+            ->orderBy('brecha', 'desc')
+            ->orderBy('nombre', 'asc')
+            ->get();
     }
 }

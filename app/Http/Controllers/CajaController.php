@@ -53,16 +53,19 @@ class CajaController extends Controller
     public function updateMontoMinimo(Request $request, int $id)
     {
         $validated = $request->validate([
-            'monto_minimo' => 'required|numeric|min:0',
+            'monto_minimo' => 'nullable|numeric|min:0',
         ], [
-            'monto_minimo.required' => 'Debe ingresar un monto mínimo.',
-            'monto_minimo.min'      => 'El monto mínimo no puede ser negativo.',
+            'monto_minimo.min' => 'El monto mínimo no puede ser negativo.',
         ]);
 
         try {
-            $this->cajaService->configurarMontoMinimo($id, (float) $validated['monto_minimo']);
+            $monto = array_key_exists('monto_minimo', $validated) && $validated['monto_minimo'] !== null
+                ? (float) $validated['monto_minimo']
+                : null;
+
+            $this->cajaService->configurarMontoMinimo($id, $monto);
             return redirect()->route('cajas.index')
-                ->with('success', 'Monto mínimo configurado correctamente.');
+                ->with('success', 'Monto mínimo actualizado correctamente.');
         } catch (Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }

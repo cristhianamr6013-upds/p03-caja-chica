@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="row">
-    <!-- Columna izquierda: Formularios H1 y H2 -->
+    <!-- Columna izquierda: Formularios H1, H2 y H3 -->
     <div class="col-md-4 mb-4">
         <!-- Formulario H1: Registrar fondo -->
         <div class="card shadow-sm mb-4">
@@ -38,7 +38,7 @@
         </div>
 
         <!-- Formulario H2: Registrar asignación de dinero -->
-        <div class="card shadow-sm">
+        <div class="card shadow-sm mb-4">
             <div class="card-header bg-success text-white fw-bold">
                 Asignar Dinero / Reposición (H2)
             </div>
@@ -77,10 +77,9 @@
                 </form>
             </div>
         </div>
-    </div>
 
-    <!-- Formulario H3: Registrar gasto con regla de rechazo -->
-        <div class="card shadow-sm mt-4">
+        <!-- Formulario H3: Registrar gasto con regla de rechazo -->
+        <div class="card shadow-sm">
             <div class="card-header bg-danger text-white fw-bold">
                 Registrar Gasto / Egreso (H3)
             </div>
@@ -129,18 +128,18 @@
                 </form>
             </div>
         </div>
+    </div>
 
     <!-- Columna derecha: Tablas -->
     <div class="col-md-8">
-        
-        <!-- H4: Consulta de Saldo Derivado (Vista SQL v_saldo_caja) -->
+        <!-- H4 y H5: Consulta de Saldo Derivado y Monto Mínimo -->
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-dark text-white fw-bold">
-                Saldo Derivado por Fondo — Vista SQL (H4)
+                Saldo Derivado por Fondo — Vista SQL (H4 / H5)
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-striped table-hover mb-0">
+                    <table class="table table-striped table-hover mb-0 align-middle">
                         <thead>
                             <tr>
                                 <th>Fondo</th>
@@ -148,28 +147,30 @@
                                 <th class="text-end text-success">+ Asignaciones</th>
                                 <th class="text-end text-danger">- Gastos</th>
                                 <th class="text-end">Saldo Actual</th>
+                                <th>Monto Mínimo (H5)</th>
                                 <th class="text-center">Estado</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($saldos as $item)
                                 <tr>
-                                    <td>
-                                        <form action="{{ route('cajas.monto_minimo', $item->caja_id) }}" method="POST" class="d-flex gap-1">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="number" step="0.01" min="0" name="monto_minimo"
-                                                   value="{{ $item->monto_minimo }}"
-                                                   class="form-control form-control-sm" style="width: 95px;" required>
-                                            <button type="submit" class="btn btn-sm btn-outline-primary">Guardar</button>
-                                        </form>
-                                    </td>
                                     <td class="fw-bold">{{ $item->nombre }}</td>
                                     <td class="text-end">Bs. {{ number_format($item->monto_inicial, 2) }}</td>
                                     <td class="text-end text-success">+ Bs. {{ number_format($item->total_reposiciones, 2) }}</td>
                                     <td class="text-end text-danger">- Bs. {{ number_format($item->total_egresos, 2) }}</td>
                                     <td class="text-end fw-bold fs-6 text-primary">
                                         Bs. {{ number_format($item->saldo_actual, 2) }}
+                                    </td>
+                                    <td>
+                                        <form action="{{ route('cajas.monto_minimo', $item->caja_id) }}" method="POST" class="d-flex gap-1">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="number" step="0.01" min="0" name="monto_minimo"
+                                                   value="{{ $item->monto_minimo }}"
+                                                   placeholder="Sin umbral"
+                                                   class="form-control form-control-sm" style="width: 105px;">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Guardar</button>
+                                        </form>
                                     </td>
                                     <td class="text-center">
                                         <span class="badge bg-success">{{ ucfirst($item->estado) }}</span>
@@ -188,10 +189,10 @@
             </div>
         </div>
 
-        <!-- H6: Alertas con brecha (alerta estricta: saldo_actual < monto_minimo) -->
+        <!-- H6 y H7: Panel de Alertas ordenado por brecha descendente -->
         <div class="card shadow-sm mb-4 border-warning">
             <div class="card-header bg-warning text-dark fw-bold">
-                Alertas de Saldo Bajo — Alerta Estricta (H6)
+                Panel de Alertas — Ordenado por Brecha Descendente (H6 / H7)
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -226,7 +227,7 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Últimos movimientos -->
         <div class="card shadow-sm">
             <div class="card-header bg-secondary text-white fw-bold">
