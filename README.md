@@ -1,59 +1,88 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# P-03 · Caja Chica — Fondos y Gastos
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema web para la gestión operativa de fondos de caja chica, control de asignaciones (reposiciones), registro de gastos con regla de rechazo por saldo insuficiente, alertas estrictas de reposición y cálculo de saldos derivados mediante vistas SQL en MySQL 8.0. Todos los datos incluidos en el seeder son **ficticios** con fines académicos.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Datos Generales del Proyecto
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Campo | Detalle |
+| :--- | :--- |
+| **Nombre del proyecto** | P-03 · Caja Chica — Fondos y Gastos |
+| **Código de proyecto** | `P-03` |
+| **Asignatura** | SIS-0321 · Sistemas de Información II (UPDS) |
+| **Estudiante** | Cristhian Antonio Mendoza Ramirez |
+| **Docente** | Msc. Lic. Andrés Grover Albino Chambi |
+| **Tipo** | Proyecto individual — Aprendizaje Basado en Proyectos (ABP) |
+| **Caso de negocio** | Control de fondos fijos, gastos menores y priorización de reposiciones diarias |
+| **Solución / Repositorio** | `p03-caja-chica` |
+| **Arquitectura** | Monolito web en capas **MVC + Services** (Laravel) |
+| **Backend** | PHP 8.3 · Laravel 12 |
+| **Base de datos** | MySQL 8.0 (transacciones con `FOR UPDATE` y vistas SQL `v_saldo_caja`, `v_alertas_caja`) |
+| **Acceso a datos** | Eloquent ORM + Query Builder (`DB::table`) |
+| **Frontend** | Blade + Bootstrap 5.3 + Bootstrap Icons + Chart.js 4.4 |
+| **Contenedores** | Docker y Docker Compose (`app`, `db`, `phpmyadmin`) |
+| **Documentación y UML** | Markdown, fuentes `.puml` en `docs/models-uml/` y exportaciones en `docs/uml/` |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 2. Objetivo General
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Implementar un sistema web reproducible en contenedores Docker que permita administrar fondos de caja chica y movimientos de asignación y gasto sobre una base relacional MySQL, identificando en tiempo real qué fondos están por debajo de su monto mínimo operativo para priorizar su reposición.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 3. Objetivos Específicos
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+1. Registrar fondos de caja chica garantizando nombres únicos y montos no negativos (**H1**).
+2. Registrar asignaciones de dinero (reposiciones) y gastos (egresos) de forma transaccional con bloqueo pesimista `FOR UPDATE` (**H2, H3**).
+3. Rechazar gastos que superen el saldo disponible sin alterar el estado ni registrar movimientos compensatorios (**H3 / RN-02**).
+4. Derivar el saldo actual y las alertas estrictas exclusivamente mediante vistas SQL (`v_saldo_caja` y `v_alertas_caja`), sin columnas editables de saldo (**H4, H6 / RN-01, RN-04, RN-05**).
+5. Permitir configurar el monto mínimo por fondo (incluyendo `NULL` para fondos sin umbral), priorizar alertas por brecha descendente y mostrar un resumen diario de reposición (**H5, H7, H8**).
+6. Documentar trazabilidad Scrum (backlog, burndown, bitácora, revisión cruzada) y diagramas UML con fuentes versionadas.
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 4. Desarrollo por Capas y Componentes
 
-## Contributing
+* **`app/Models/`**: Entidades Eloquent `Caja`, `Categoria`, `Movimiento`, `Arqueo` y `User`.
+* **`app/Services/`**: Núcleo de reglas de negocio y transacciones:
+  * `CajaService`: alta con verificación de nombre único (H1), consulta a `v_saldo_caja` (H4), configuración de `monto_minimo` nullable (H5), consulta ordenada a `v_alertas_caja` (H6/H7) y resumen ejecutivo (H8).
+  * `MovimientoService`: registro de asignaciones (H2) y gastos con bloqueo pesimista `lockForUpdate()` y regla de rechazo por saldo insuficiente (H3 / RN-02).
+* **`app/Http/Controllers/`**: `CajaController` (dashboard, alta de fondo, actualización de umbral y agregación para gráficos) y `MovimientoController` (validación y delegación de asignaciones y gastos).
+* **`resources/views/`**: `layouts/app.blade.php` (layout con sidebar corporativo e impresión) y `cajas/index.blade.php` (KPIs, gráficos Chart.js, tarjetas de salud por fondo, pestañas operativas, tablas y filtros en vivo).
+* **`database/migrations/` y `database/seeders/`**: Esquema relacional (`cajas`, `categorias`, `movimientos`, `arqueos`), vistas SQL (`v_saldo_caja` y `v_alertas_caja`) y `DatabaseSeeder` con el Dataset Dorado oficial.
+* **`Dockerfile`, `.dockerignore` y `docker-compose.yml`**: Orquestación reproducible con `app` (PHP 8.3 + Apache), `db` (MySQL 8.0) y `phpmyadmin`.
+* **`docs/`**: Documentación Scrum (`docs/scrum/`), fuentes PlantUML (`docs/models-uml/`) y diagramas PNG (`docs/uml/`).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Dónde vive cada regla de negocio
 
-## Code of Conduct
+| Regla | Ubicación principal | Motivo arquitectónico |
+| :--- | :--- | :--- |
+| **Nombre único (H1)** | Validación Laravel + `CajaService` (+ `UNIQUE` en `cajas.nombre` si se aplica la migración de constraints) | Restricción de fila/columna sobre el maestro |
+| **RN-01 (Saldo derivado)** | Vista SQL `v_saldo_caja` | No se almacena ni edita; se deriva de `monto_inicial + Σ asignaciones − Σ gastos` |
+| **RN-02 (Saldo suficiente)** | `MovimientoService::registrarGasto` en `DB::transaction` con `lockForUpdate()` | Depende de múltiples filas y requiere control de concurrencia |
+| **RN-03 (Monto > 0)** | Validación `gt:0` + `MovimientoService` (+ `CHECK` en BD si se aplica la migración de constraints) | Evita eventos neutros o negativos |
+| **RN-04 (Alerta estricta)** | Vista SQL `v_alertas_caja` (`saldo_actual < monto_minimo`) | La igualdad exacta no genera alerta |
+| **RN-05 (Exclusión de NULL)** | Vista SQL `v_alertas_caja` (`monto_minimo IS NOT NULL`) | Un fondo sin umbral definido no entra en alertas |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## 5. Arrancar el Proyecto (Reproducible con Docker)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Requisitos previos
+* Docker Desktop instalado y en ejecución.
+* Puertos locales disponibles: `8000` (web), `8080` (phpMyAdmin) y `3307` (MySQL expuesto para evitar conflicto con XAMPP en `3306`).
 
-## License
+### Pasos de instalación desde cero (estado dorado)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+git clone [https://github.com/cristhianamr6013-upds/p03-caja-chica.git](https://github.com/cristhianamr6013-upds/p03-caja-chica.git)
+cd p03-caja-chica
+
+# 1. Reiniciar volumen (si existía) y levantar los 3 servicios
+docker compose down -v
+docker compose up -d --build
+
+# 2. Ejecutar migraciones, vistas SQL y Dataset Dorado oficial
+docker compose exec app php artisan migrate --seed
